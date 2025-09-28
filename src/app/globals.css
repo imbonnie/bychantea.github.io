@@ -1,0 +1,14 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Custom styles for Ant Design integration */
+.ant-btn-primary {
+  background-color: #00704a !important;
+  border-color: #00704a !important;
+}
+
+.ant-btn-primary:hover {
+  background-color: #005a3b !important;
+  border-color: #005a3b !important;
+}
