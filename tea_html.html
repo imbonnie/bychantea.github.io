@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ByChan Tea — QR Order (Landing ➜ Order ➜ Review ➜ Success)</title>
+  <style>
+    :root{--bg:#f7f7fb;--card:#ffffff;--line:#e5e7eb;--text:#0f172a;--muted:#64748b;--brand:#22c55e;--brand2:#16a34a;--danger:#ef4444}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial;background:var(--bg);color:var(--text)}
+    a{color:inherit}
+    .wrap{max-width:1060px;margin:0 auto;padding:20px}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 30px rgba(2,6,23,.05);padding:16px}
+    .title{font-weight:800;font-size:clamp(22px,2.6vw,34px)}
+    .muted{color:var(--muted)}
+    .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    button{cursor:pointer;border:0;border-radius:12px;padding:12px 16px;font-weight:700}
+    .btn{background:var(--brand);color:#fff}
+    .btn:hover{background:var(--brand2)}
+    .ghost{background:#fff;border:1px solid var(--line)}
+    .tabs{display:flex;gap:8px;margin-top:8px}
+    .tab{padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:13px}
+    .tab.active{background:#0f172a;color:#fff;border-color:#0f172a}
+
+    /* Landing */
+    .landing{display:grid;gap:16px;grid-template-columns:1fr}
+    @media(min-width:980px){.landing{grid-template-columns:1.1fr .9fr}}
+    .qrbox{width:280px;height:280px;border:1px solid var(--line);border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden}
+
+    /* Menu */
+    .grid{display:grid;gap:16px;grid-template-columns:1fr}
+    @media(min-width:980px){.grid{grid-template-columns:1.2fr .8fr}}
+    .menu{display:grid;gap:12px;grid-template-columns:1fr}
+    @media(min-width:640px){.menu{grid-template-columns:1fr 1fr}}
+    .prod{border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:8px}
+    .prod h4{margin:0;font-size:16px}
+    .sizes{display:flex;gap:6px;flex-wrap:wrap}
+    .size{padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:13px}
+    .size.active{background:#0f172a;color:#fff;border-color:#0f172a}
+    .foot{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .qty{display:flex;align-items:center;gap:6px}
+    .qty input{width:70px;text-align:center;padding:8px;border:1px solid var(--line);border-radius:10px}
+    .cart{display:grid;gap:12px}
+    .cartline{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px dashed var(--line);border-radius:12px;padding:10px}
+    .total{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-weight:800;font-size:18px}
+
+    /* Review */
+    .review-list{display:grid;gap:10px}
+    .revline{border:1px dashed var(--line);padding:10px;border-radius:10px;display:flex;justify-content:space-between}
+
+    /* Modal */
+    .modal{position:fixed;inset:0;background:rgba(2,6,23,.4);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+    .modal .panel{max-width:520px;width:100%;background:#fff;border-radius:16px;border:1px solid var(--line);padding:16px}
+    input[type="text"],textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px}
+
+    /* Admin */
+    table{width:100%;border-collapse:collapse}
+    th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+
+    .footnote{margin-top:14px;color:var(--muted);font-size:12px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="row" style="justify-content:space-between;align-items:flex-start;margin-bottom:12px;">
+      <div>
+        <div class="title">ByChan Tea — QR Order</div>
+        <div class="muted">Luồng: Quét QR ➜ Landing ➜ Đặt hàng ➜ Kiểm tra lại sản phẩm ➜ Nhập địa chỉ ➜ Thành công.</div>
+        <div class="tabs">
+          <a class="tab" id="t-landing" href="#landing">Landing</a>
+          <a class="tab" id="t-order" href="#order">Trang đặt hàng</a>
+          <a class="tab" id="t-review" href="#review">Kiểm tra sản phẩm</a>
+          <a class="tab" id="t-success" href="#success">Thành công</a>
+          <a class="tab" id="t-admin" href="#admin">Quản lý</a>
+        </div>
+      </div>
+      <div class="card" style="text-align:center;">
+        <div style="font-weight:700;margin-bottom:8px;">QR (một liên kết)</div>
+        <a id="qr_link_a" href="#landing" target="_blank" rel="noopener"><div id="qr" class="qrbox"></div></a>
+        <div class="muted" style="margin-top:6px;">Mã này dẫn tới <strong>Landing</strong>. Nếu bạn chạy file <em>offline</em>, hãy nhập link web đã deploy bên dưới.</div>
+        <div class="row" style="margin-top:8px;">
+          <input id="qr_link" type="text" placeholder="https://your-domain.com/#landing" style="flex:1;min-width:200px;padding:10px;border:1px solid var(--line);border-radius:10px" />
+          <button class="ghost" id="qr_update">Cập nhật QR</button>
+          <button class="ghost" id="qr_open">Mở link</button>
+        </div>
+      </div>
+    </div>
+    </div>
+
+    <!-- LANDING -->
+    <section id="v-landing" class="landing">
+      <div class="card">
+        <h3 style="margin:0 0 8px;">Chào mừng đến ByChan Tea</h3>
+        <p class="muted" style="margin:0 0 12px">Hãy nhấn nút dưới đây để bắt đầu đặt hàng.</p>
+        <button class="btn" id="goOrder">Đặt hàng</button>
+      </div>
+      <div class="card">
+        <h4 style="margin:0 0 8px;">Hướng dẫn nhanh</h4>
+        <ol style="margin:6px 0 0 18px">
+          <li>Chọn sản phẩm, size, số lượng.</li>
+          <li>Nhấn <strong>Thanh Toán</strong> để kiểm tra lại sản phẩm.</li>
+          <li>Nhấn <strong>Xác nhận</strong> → điền địa chỉ, SĐT, tên → Xác nhận lần nữa.</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ORDER (product list + cart) -->
+    <section id="v-order" style="display:none">
+      <div class="grid">
+        <div class="card">
+          <h3 style="margin:0 0 10px">Danh sách sản phẩm</h3>
+          <div id="menu" class="menu"></div>
+        </div>
+        <div class="card">
+          <h3 style="margin:0 0 10px">Giỏ hàng</h3>
+          <div id="cart" class="cart"></div>
+          <div class="total"><span>Tổng</span><span id="grand">0₫</span></div>
+          <div class="row" style="margin-top:12px">
+            <button class="ghost" id="clearCart">Xoá giỏ</button>
+            <button class="btn" id="toReview">Thanh Toán</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- REVIEW (confirm items) -->
+    <section id="v-review" style="display:none">
+      <div class="card">
+        <h3 style="margin:0 0 8px;">Kiểm tra lại sản phẩm</h3>
+        <div id="reviewList" class="review-list"></div>
+        <div class="total"><span>Tổng</span><span id="revTotal">0₫</span></div>
+        <div class="row" style="margin-top:12px">
+          <button class="ghost" id="backToOrder">Quay lại chỉnh sửa</button>
+          <button class="btn" id="confirmOrder">Xác nhận</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SUCCESS -->
+    <section id="v-success" style="display:none">
+      <div class="card">
+        <h3 style="margin:0 0 8px;">Đơn hàng thành công</h3>
+        <p>Mã đơn: <strong id="s-id">—</strong></p>
+        <p class="muted">Nếu có thắc mắc về đơn hàng hãy liên hệ số hotline: <strong>091000000</strong></p>
+        <div class="footnote">Bạn có thể xem đơn trong mục <a href="#admin">Quản lý</a>.</div>
+      </div>
+    </section>
+
+    <!-- ADMIN -->
+    <section id="v-admin" style="display:none">
+      <div class="card">
+        <h3 style="margin:0 0 10px">Trang quản lý đơn</h3>
+        <div class="row" style="margin-bottom:8px">
+          <button class="ghost" id="exportCSV">Xuất CSV</button>
+          <button class="ghost" id="wipe">Xoá tất cả (local)</button>
+        </div>
+        <div class="card" style="overflow:auto">
+          <table>
+            <thead>
+              <tr>
+                <th>Tên</th>
+                <th>Địa chỉ</th>
+                <th>Số điện thoại</th>
+                <th>Thông tin chi tiết đơn hàng</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Address Modal -->
+  <div id="modal" class="modal" aria-hidden="true">
+    <div class="panel">
+      <h3 style="margin:0 0 8px">Nhập địa chỉ giao hàng</h3>
+      <div style="display:grid;gap:8px">
+        <div>
+          <label class="muted">Địa chỉ</label>
+          <input id="m_addr" type="text" placeholder="Số nhà, đường, phường/xã, quận/huyện, TP"/>
+        </div>
+        <div>
+          <label class="muted">Số điện thoại nhận hàng</label>
+          <input id="m_phone" type="text" placeholder="0901 234 567"/>
+        </div>
+        <div>
+          <label class="muted">Tên</label>
+          <input id="m_name" type="text" placeholder="Nguyễn Văn A"/>
+        </div>
+      </div>
+      <div class="row" style="margin-top:12px;justify-content:flex-end">
+        <button class="ghost" id="m_cancel">Huỷ</button>
+        <button class="btn" id="m_ok">Xác nhận</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+/********** CONFIG **********/
+const PRODUCTS=[
+  {id:'hts',name:'Hồng trà sữa',sizes:[{k:'S',p:25000},{k:'M',p:30000},{k:'L',p:35000}]},
+  {id:'lts',name:'Lục trà sữa',sizes:[{k:'S',p:25000},{k:'M',p:30000},{k:'L',p:35000}]},
+  {id:'ttc',name:'Trà trái cây',sizes:[{k:'S',p:25000},{k:'M',p:30000},{k:'L',p:35000}]}
+];
+const LS_KEY='bychan_orders_v2';
+
+/********** HELPERS **********/
+const el=s=>document.querySelector(s);const els=s=>Array.from(document.querySelectorAll(s));
+const fmtVND=n=> (n||0).toLocaleString('vi-VN')+'₫';
+const nowIso=()=>new Date().toISOString();
+
+/********** STATE **********/
+const state={cart:[],orders:loadOrders()};
+
+/********** QR (offline) **********/
+(function(){function q(a){this.mode=e.MODE_8BIT_BYTE;this.data=a}function r(a,b){this.typeNumber=a;this.errorCorrectLevel=b;this.modules=null;this.moduleCount=0;this.dataCache=null;this.dataList=[]}var e={PAD0:236,PAD1:17,MODE_8BIT_BYTE:4,ErrorCorrectLevel:{L:1,M:0,Q:3,H:2}};function s(a,b){return(a>>>b&1)!=0}q.prototype={getLength:function(){return this.data.length},write:function(a){for(var b=0;b<this.data.length;b++)a.put(this.data.charCodeAt(b),8)}};function t(a,b){this.buffer=[];this.length=0;this.put=function(c,d){for(var f=0;f<d;f++)this.putBit(s(c,d-f-1))};this.putBit=function(c){var d=Math.floor(this.length/8);this.buffer.length<=d&&this.buffer.push(0);c&&(this.buffer[d]|=128>>>this.length%8);this.length++}};r.prototype={addData:function(a){this.dataList.push(new q(a))},isDark:function(a,b){return this.modules[a][b]},getModuleCount:function(){return this.moduleCount},make:function(){this.typeNumber=4;this.moduleCount=this.typeNumber*4+17;this.modules=new Array(this.moduleCount);for(var a=0;a<this.moduleCount;a++){this.modules[a]=new Array(this.moduleCount);for(var b=0;b<this.moduleCount;b++)this.modules[a][b]=null}this.setupPos(0,0);this.setupPos(this.moduleCount-7,0);this.setupPos(0,this.moduleCount-7);this.mapData(this.createData())},setupPos:function(a,b){for(var c=-1;c<=7;c++)for(var d=-1;d<=7;d++){var f=a+d,g=b+c;0<=f&&f<this.moduleCount&&0<=g&&g<this.moduleCount&&(this.modules[f][g]=0<=d&&d<=6&&(0==c||6==c)||0<=c&&c<=6&&(0==d||6==d)||2<=d&&d<=4&&2<=c&&c<=4?!0:!1)}},mapData:function(a){for(var b=-1,c=this.moduleCount-1,d=7,f=0,g=this.moduleCount-1;0<g;g-=2){6==g&&g--;for(;;){for(var h=0;2>h;h++)if(null==this.modules[g-h][c]){var k=!1;f<a.length&&(k=s(a[f],d));this.modules[g-h][c]=k;d--; -1==d&&(f++,d=7)}c+=b;if(0>c||this.moduleCount<=c){c-=b;b=-b;break}}}},createData:function(){for(var a=new t,b=0;b<this.dataList.length;b++){var c=this.dataList[b];a.put(e.MODE_8BIT_BYTE,4);a.put(c.getLength(),8);c.write(a)}for(a.put(e.PAD0,8);a.length%8!=0;)a.put(0,1);return a.buffer}};window.SimpleQRCode=function(n,data){var c=new r(4,e.ErrorCorrectLevel.M);c.addData(data);c.make();var d=c.getModuleCount(),f=n.getContext('2d'),g=n.width,h=n.height,k=Math.min(Math.floor(g/d),Math.floor(h/d)),m=Math.floor((g-k*d)/2),p=Math.floor((h-k*d)/2);for(var y=0;y<d;y++)for(var u=0;u<d;u++){f.fillStyle=c.isDark(u,y)?'#000':'#fff';f.fillRect(m+u*k,p+y*k,k,k)}}})();
+function computeDefaultQR(){
+  const href = location.href;
+  if (/^https?:/i.test(href)) {
+    return href.replace(/(#.*)?$/, '#landing');
+  }
+  // fallback if running from file:// or preview
+  return 'https://your-domain.com/#landing';
+}
+function renderQR(){
+  const link = (el('#qr_link').value || computeDefaultQR()).trim();
+  el('#qr_link').value = link;
+  el('#qr_link_a').href = link;
+  const box=el('#qr');
+  box.innerHTML='';
+  const c=document.createElement('canvas');
+  c.width=280; c.height=280; box.appendChild(c);
+  try{ SimpleQRCode(c, link); }
+  catch(e){ box.innerHTML='<div class="muted">Không tạo được QR</div>'; }
+}catch(e){box.innerHTML='<div class="muted">Không tạo được QR</div>'}}
+
+/********** RENDER: MENU + CART **********/
+function productCard(prod){
+  const card=document.createElement('div');card.className='prod';
+  let sel=prod.sizes[0];
+  card.innerHTML=`<h4>${prod.name}</h4><div class="sizes"></div>
+    <div class="foot">
+      <div class="price">Giá: <strong>${fmtVND(sel.p)}</strong></div>
+      <div class="qty"><button class="ghost minus">−</button><input class="q" type="number" min="1" value="1"/><button class="ghost plus">+</button></div>
+      <button class="btn add">Thêm</button>
+    </div>`;
+  const sizes=card.querySelector('.sizes');
+  prod.sizes.forEach(s=>{const b=document.createElement('button');b.className='size'+(s.k===sel.k?' active':'');b.textContent=s.k;b.onclick=()=>{sel=s;sizes.querySelectorAll('.size').forEach(x=>x.classList.remove('active'));b.classList.add('active');card.querySelector('.price').innerHTML=`Giá: <strong>${fmtVND(sel.p)}</strong>`};sizes.appendChild(b)});
+  const q=card.querySelector('.q');card.querySelector('.minus').onclick=()=>{q.value=Math.max(1,parseInt(q.value||'1',10)-1)};card.querySelector('.plus').onclick=()=>{q.value=Math.max(1,parseInt(q.value||'1',10)+1)};
+  card.querySelector('.add').onclick=()=>{addToCart({id:prod.id,name:prod.name,size:sel.k,price:sel.p,qty:parseInt(q.value||'1',10)})};
+  return card;
+}
+function renderMenu(){const m=el('#menu');m.innerHTML='';PRODUCTS.forEach(p=>m.appendChild(productCard(p)))}
+function addToCart(line){state.cart.push(line);renderCart()}
+function removeLine(idx){state.cart.splice(idx,1);renderCart()}
+function renderCart(){const c=el('#cart');c.innerHTML='';let total=0;state.cart.forEach((it,i)=>{const sub=it.price*it.qty;total+=sub;const row=document.createElement('div');row.className='cartline';row.innerHTML=`<div><strong>${it.name}</strong> • Size ${it.size} × ${it.qty}</div><div>${fmtVND(sub)} <button class="ghost" data-i="${i}">X</button></div>`;c.appendChild(row)});els('#cart button[data-i]').forEach(b=>b.onclick=()=>removeLine(parseInt(b.dataset.i,10)));el('#grand').textContent=fmtVND(total)}
+
+/********** REVIEW **********/
+function gotoReview(){if(state.cart.length===0){alert('Giỏ hàng trống');return} show('review');const box=el('#reviewList');box.innerHTML='';let total=0;state.cart.forEach(it=>{const sub=it.price*it.qty;total+=sub;const d=document.createElement('div');d.className='revline';d.innerHTML=`<div>${it.name} — Size ${it.size} × ${it.qty}</div><div>${fmtVND(sub)}</div>`;box.appendChild(d)});el('#revTotal').textContent=fmtVND(total)}
+
+/********** ADDRESS MODAL + PLACE ORDER **********/
+function showModal(v){el('#modal').style.display=v?'flex':'none';el('#modal').setAttribute('aria-hidden',v?'false':'true')}
+function placeOrder(){const addr=el('#m_addr').value.trim();const phone=el('#m_phone').value.trim();const name=el('#m_name').value.trim();if(!addr||!phone||!name){alert('Vui lòng nhập đủ Địa chỉ / Số điện thoại / Tên');return}const id='BC'+Date.now().toString(36).toUpperCase();const total=state.cart.reduce((a,b)=>a+b.price*b.qty,0);const order={id,created:nowIso(),customer:{name,phone,address:addr},items:[...state.cart],total};const all=loadOrders();all.unshift(order);saveOrders(all);state.orders=all;state.cart=[];renderCart();el('#s-id').textContent=id;showModal(false);show('success')}
+
+/********** STORAGE **********/
+function loadOrders(){try{return JSON.parse(localStorage.getItem(LS_KEY)||'[]')}catch(e){return[]}}
+function saveOrders(a){localStorage.setItem(LS_KEY,JSON.stringify(a))}
+
+/********** ADMIN **********/
+function renderAdmin(){const tb=el('#rows');tb.innerHTML='';state.orders.forEach(o=>{const items=o.items.map(x=>`${x.name} ${x.size} x${x.qty} (${fmtVND(x.price*x.qty)})`).join(' | ');const tr=document.createElement('tr');tr.innerHTML=`<td>${o.customer.name}</td><td>${o.customer.address}</td><td>${o.customer.phone}</td><td>${items}<br><strong>Tổng: ${fmtVND(o.total)}</strong></td>`;tb.appendChild(tr)})}
+function exportCSV(){const head=['Tên','Địa chỉ','Số điện thoại','Chi tiết đơn'];const rows=state.orders.map(o=>[o.customer.name,o.customer.address,o.customer.phone,o.items.map(x=>`${x.name} ${x.size} x${x.qty}`).join(' | ')+' | Tổng '+fmtVND(o.total)]);const csv=[head.join(','),...rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(','))].join('
+');const blob=new Blob([csv],{type:'text/csv'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='orders.csv';a.click();URL.revokeObjectURL(url)}
+
+/********** ROUTER **********/
+function show(view){const ids=['landing','order','review','success','admin'];ids.forEach(v=>{el('#v-'+v).style.display=(v===view)?'block':'none';el('#t-'+v)?.classList.toggle('active',v===view)});if(view==='order'){renderMenu();renderCart()} if(view==='review'){gotoReview()} if(view==='admin'){renderAdmin()}}
+function handleHash(){const h=(location.hash||'#landing').replace('#','');if(['landing','order','review','success','admin'].includes(h))show(h);else show('landing')}
+
+/********** INIT **********/
+renderQR();
+handleHash();
+window.addEventListener('hashchange',handleHash);
+
+// buttons
+el('#qr_update').onclick=renderQR;
+el('#qr_open').onclick=()=>{ const v=(el('#qr_link').value||'').trim(); if(v) window.open(v,'_blank'); };
+el('#goOrder').onclick=()=>{location.hash='#order'};
+el('#clearCart').onclick=()=>{state.cart=[];renderCart()};
+el('#toReview').onclick=gotoReview; // will switch to review via router
+el('#backToOrder').onclick=()=>{location.hash='#order'};
+el('#confirmOrder').onclick=()=>{showModal(true)};
+el('#m_cancel').onclick=()=>showModal(false);
+el('#m_ok').onclick=placeOrder;
+el('#exportCSV').onclick=exportCSV;
+el('#wipe').onclick=()=>{if(confirm('Xoá toàn bộ đơn đã lưu trên trình duyệt?')){saveOrders([]);state.orders=[];renderAdmin()}};
+</script>
+</body>
+</html>
